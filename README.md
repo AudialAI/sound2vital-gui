@@ -1,10 +1,10 @@
 # Audial Synth
 
-[Audial Synth](https://audialmusic.ai) is a polyphonic wavetable synthesizer: spectral warping
+[Audial Synth](https://audialmusic.ai?utm_source=github&utm_medium=readme&utm_campaign=synth) is a polyphonic wavetable synthesizer: spectral warping
 oscillators, a wavetable editor, a modulation matrix with real-time graphical feedback, and a
 full effects chain. It builds as a VST3, an Audio Unit, an LV2 and a standalone application.
 Prebuilt macOS and Windows binaries are on
-[audialmusic.ai/downloads](https://audialmusic.ai/downloads) and the
+[audialmusic.ai/downloads](https://audialmusic.ai/downloads?utm_source=github&utm_medium=readme&utm_campaign=synth) and the
 [releases page](https://github.com/AudialAI/sound2vital-gui/releases).
 
 It is a GPLv3 fork of the synthesizer written by Matt Tytel, whose source is at
@@ -22,6 +22,11 @@ is saved under your user preset folder and loaded into the synth, where every os
 and effect stays editable like any other preset. The panel holds your Audial user id and API key
 (the API base URL is baked into the build, not user-entered); nothing is sent anywhere until you
 drop a file.
+
+A dot next to Browse says whether the Audial service is warm, and if your job has to wait for a
+machine to start the status line says so rather than counting against an estimate that does not
+include the start-up. Requests carry `x-audial-client: audial-synth/<version>` so renders made
+here are attributed to the synth; see `docs/build-notes.md`.
 
 ## Building
 
@@ -44,7 +49,7 @@ The Audial API base URL is baked in at build time via `AUDIAL_ENV` (default `pro
 There is no local Windows machine, so the Windows x64 build is produced by GitHub Actions
 (`.github/workflows/windows-build.yml`, see `docs/build-notes.md`). Download
 `AudialSynth-Windows.zip` from the [releases page](https://github.com/AudialAI/sound2vital-gui/releases)
-or [audialmusic.ai/downloads](https://audialmusic.ai/downloads); a `.sha256` ships next to it.
+or [audialmusic.ai/downloads](https://audialmusic.ai/downloads?utm_source=github&utm_medium=readme&utm_campaign=synth); a `.sha256` ships next to it.
 
 To install the plug-in, copy the `AudialSynth.vst3` folder - the whole folder, it is a bundle, not
 a single file - into
@@ -108,4 +113,4 @@ licences and are not redistributed here.
 
 ---
 
-Powered by [Audial](https://audialmusic.ai).
+Powered by [Audial](https://audialmusic.ai?utm_source=github&utm_medium=readme&utm_campaign=synth).
