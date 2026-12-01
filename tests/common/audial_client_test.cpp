@@ -108,7 +108,20 @@ class AudialClientTest : public UnitTest {
       expect(String(AudialClient::kClientVersion) != String(ProjectInfo::versionString));
 
       beginTest("parse function status");
-      // The shape the route answers a ?function= query with.
+      // What the API answers, word for word: always {"items": [...]}, also to a ?function= query.
+      AudialClient::FunctionStatus warm_item = AudialClient::parseFunctionStatus(
+          "{\"items\":[{\"function\":\"sound2vital\",\"warm\":true,\"queued\":0}]}", "sound2vital");
+      expect(warm_item.known);
+      expect(warm_item.warm);
+      AudialClient::FunctionStatus cold_item = AudialClient::parseFunctionStatus(
+          "{\"items\":[{\"function\":\"text2vox\",\"warm\":true,\"queued\":0},"
+          "{\"function\":\"sound2vital\",\"warm\":false,\"queued\":2,\"expectedColdStartMs\":180000}]}",
+          "sound2vital");
+      expect(cold_item.known);
+      expect(!cold_item.warm);
+      // A function the API does not list.
+      expect(!AudialClient::parseFunctionStatus("{\"items\":[]}", "sound2vital").known);
+      // The function's own object.
       AudialClient::FunctionStatus warm = AudialClient::parseFunctionStatus(
           "{\"function\":\"sound2vital\",\"warm\":true,\"queued\":0,\"expectedColdStartMs\":180000}",
           "sound2vital");

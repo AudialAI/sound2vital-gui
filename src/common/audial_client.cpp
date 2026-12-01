@@ -276,15 +276,18 @@ AudialClient::FunctionStatus AudialClient::parseFunctionStatus(const String& bod
   if (parsed.is_discarded())
     return status;
 
-  // ?function=<name> is expected to answer with that one function's object. A list (the
-  // unfiltered form of the same route) or a map keyed by function name is read too, so the
-  // indicator keeps working if the route's shape grows; anything else leaves known = false.
+  // The API answers {"items": [...]}, with or without ?function=<name> (the filter only shortens
+  // the list). The function's own object, a bare or "functions" list, and a map keyed by function
+  // name are read too, so the indicator survives the route changing; anything else leaves
+  // known = false.
   if (readFunctionStatusEntry(parsed, function, status))
     return status;
 
   const json* list = nullptr;
   if (parsed.is_array())
     list = &parsed;
+  else if (parsed.is_object() && parsed.count("items") && parsed["items"].is_array())
+    list = &parsed["items"];
   else if (parsed.is_object() && parsed.count("functions") && parsed["functions"].is_array())
     list = &parsed["functions"];
   if (list != nullptr) {

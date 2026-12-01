@@ -788,6 +788,7 @@ body with no `warm` field leaves the readiness unknown, and unknown hides the do
 guessing. The probe is cancellable and joined in the destructor like the render job, so closing
 the window mid-request does not wait out the socket.
 
-`parseFunctionStatus()` accepts the single-object answer the `?function=` query is specified to
-give, and also a `{ functions: [...] }` list or a map keyed by function name, so the indicator
-survives the route being broadened later.
+The route answers `{ "items": [{ "function", "warm", "queued", ... }] }`, with or without
+`?function=` (the filter only shortens the list). `parseFunctionStatus()` reads that; v1.0.1 did
+not, so its dot never showed. It also accepts the function's own object, a bare or
+`{ functions: [...] }` list and a map keyed by function name, in case the route changes.
