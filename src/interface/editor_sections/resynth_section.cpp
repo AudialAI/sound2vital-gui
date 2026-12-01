@@ -216,8 +216,10 @@ void ResynthSection::buttonClicked(Button* clicked_button) {
   clicked_button->setToggleState(false, dontSendNotification);
   if (clicked_button == browse_button_.get())
     browseForSample();
-  else if (clicked_button == save_button_.get())
+  else if (clicked_button == save_button_.get()) {
     saveCredentialsFromFields();
+    probeFunctionStatus();
+  }
   else if (clicked_button == account_button_.get()) {
     if (AudialSignIn::load(AudialClient::kAudialApiBaseUrl).valid())
       signOut();
@@ -314,6 +316,11 @@ void ResynthSection::postAccount(const String& message) {
   });
 }
 
+void ResynthSection::accountChanged() {
+  refreshAccount();
+  probeFunctionStatus();
+}
+
 void ResynthSection::startSignIn() {
   if (sign_in_job_.isThreadRunning())
     return;
@@ -330,7 +337,7 @@ void ResynthSection::signOut() {
     String api_key = sign_in.api_key;
     Thread::launch([api_key] { AudialDeviceLogin::revoke(AudialClient::kAudialApiBaseUrl, api_key); });
   }
-  refreshAccount();
+  accountChanged();
 }
 
 void ResynthSection::runSignIn() {
@@ -356,8 +363,13 @@ void ResynthSection::runSignIn() {
     if (result.state == AudialDeviceLogin::State::kPending)
       continue;
     if (result.state == AudialDeviceLogin::State::kApproved) {
-      if (result.sign_in.save(base_url))
-        postAccount(String());
+      if (result.sign_in.save(base_url)) {
+        Component::SafePointer<ResynthSection> safe(this);
+        MessageManager::callAsync([safe] {
+          if (safe != nullptr)
+            safe.getComponent()->accountChanged();
+        });
+      }
       else
         postAccount("Signed in, but it could not be saved on this computer");
     }
@@ -467,8 +479,12 @@ void ResynthSection::postState(State state, const String& message) {
 
 void ResynthSection::probeFunctionStatus() {
   // Only ask when there is something to ask with: the route needs user auth, and a panel
-  // opened before any credentials are entered should not show a misleading dot.
-  if (status_probe_.isThreadRunning() || !credentialsInUse().complete())
+  // without credentials (none entered yet, or just signed out) should not show a misleading dot.
+  if (!credentialsInUse().complete()) {
+    setFunctionStatus(AudialClient::FunctionStatus());
+    return;
+  }
+  if (status_probe_.isThreadRunning())
     return;
   probe_cancelled_ = false;
   status_probe_.startThread();
@@ -494,7 +510,10 @@ void ResynthSection::runStatusProbe() {
 void ResynthSection::postFunctionStatus(AudialClient::FunctionStatus status) {
   Component::SafePointer<ResynthSection> safe(this);
   MessageManager::callAsync([safe, status] {
-    if (safe != nullptr)
+    if (safe == nullptr)
+      return;
+    // The user may have signed out while the request was in flight.
+    if (safe.getComponent()->credentialsInUse().complete())
       safe.getComponent()->setFunctionStatus(status);
   });
 }

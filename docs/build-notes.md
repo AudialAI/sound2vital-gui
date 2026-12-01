@@ -780,9 +780,9 @@ execution with no `warmup` object at all (a warm worker, or an API that predates
 fall through to the old "Processing... N s of about M s" line, so nothing about a warm run
 changes.
 
-When the panel opens it also fires one `GET /api/functions/status?function=sound2vital` on a
-short-lived thread (`ResynthSection::StatusProbe`) and shows a dot next to Browse: green
-"Ready" when the service is warm, amber "Warming up" when it is not. Everything about it is
+When the panel opens, and after signing in or out or saving an API key, it also fires one
+`GET /api/functions/status?function=sound2vital` on a short-lived thread
+(`ResynthSection::StatusProbe`) and shows a dot next to Browse: green "Ready" when the service is warm, amber "Warming up" when it is not. Everything about it is
 best-effort — no credentials yet, a 404 from an API without the route, any other error, or a
 body with no `warm` field leaves the readiness unknown, and unknown hides the dot rather than
 guessing. The probe is cancellable and joined in the destructor like the render job, so closing

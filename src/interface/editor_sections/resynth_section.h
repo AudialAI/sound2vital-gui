@@ -99,6 +99,9 @@ class ResynthSection : public Overlay, public FileDragAndDropTarget, public Time
     // progress or its outcome) is shown in place of the account line.
     void refreshAccount(const String& message = String());
     void postAccount(const String& message);
+    // Someone signed in or out: shows it, and asks again whether the service is warm (which needs
+    // credentials, so signing out hides the answer).
+    void accountChanged();
     void setTextColors(OpenGlTextEditor* editor, const String& empty_text);
     void probeFunctionStatus();
     void postFunctionStatus(AudialClient::FunctionStatus status);
