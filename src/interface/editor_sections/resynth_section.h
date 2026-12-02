@@ -44,6 +44,15 @@ class ResynthSection : public Overlay, public FileDragAndDropTarget, public Time
         ResynthSection* section_;
     };
 
+    // Runs "Sign in with Audial": opens the browser and waits for the user to approve.
+    class SignInJob : public Thread {
+      public:
+        SignInJob(ResynthSection* section) : Thread("Audial Sign-In"), section_(section) { }
+        void run() override { section_->runSignIn(); }
+      private:
+        ResynthSection* section_;
+    };
+
     // One GET /api/functions/status?function=sound2vital when the panel opens, off the message
     // thread: the answer only drives the ready/warming dot, so a failure is silent.
     class StatusProbe : public Thread {
@@ -71,6 +80,7 @@ class ResynthSection : public Overlay, public FileDragAndDropTarget, public Time
     void startJob(const File& sample);
     void cancelJob();
     void runJob();
+    void runSignIn();
     void runStatusProbe();
 
   private:
@@ -82,6 +92,16 @@ class ResynthSection : public Overlay, public FileDragAndDropTarget, public Time
     void postState(State state, const String& message);
     void loadPreset(const File& preset);
     void saveCredentialsFromFields();
+    AudialCredentials credentialsInUse();
+    void startSignIn();
+    void signOut();
+    // Shows who is signed in and the controls that go with it. A non-empty message (sign-in
+    // progress or its outcome) is shown in place of the account line.
+    void refreshAccount(const String& message = String());
+    void postAccount(const String& message);
+    // Someone signed in or out: shows it, and asks again whether the service is warm (which needs
+    // credentials, so signing out hides the answer).
+    void accountChanged();
     void setTextColors(OpenGlTextEditor* editor, const String& empty_text);
     void probeFunctionStatus();
     void postFunctionStatus(AudialClient::FunctionStatus status);
@@ -104,12 +124,14 @@ class ResynthSection : public Overlay, public FileDragAndDropTarget, public Time
     std::unique_ptr<OpenGlTextEditor> api_key_;
     std::unique_ptr<OpenGlToggleButton> browse_button_;
     std::unique_ptr<OpenGlToggleButton> save_button_;
+    std::unique_ptr<OpenGlToggleButton> account_button_;
     std::unique_ptr<OpenGlToggleButton> cancel_button_;
     std::unique_ptr<OpenGlToggleButton> close_button_;
 
     AudioFormatManager format_manager_;
     std::unique_ptr<FileChooser> chooser_;
     Job job_;
+    SignInJob sign_in_job_;
     StatusProbe status_probe_;
     // The service readiness shown next to Browse; unknown until the probe answers, and left
     // unknown when there are no credentials to ask with or the route is missing.

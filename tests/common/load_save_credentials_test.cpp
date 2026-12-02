@@ -11,6 +11,20 @@ class LoadSaveCredentialsTest : public UnitTest {
       // the end, and the last block asserts the restore actually took.
       AudialCredentials previous = LoadSave::loadAudialCredentials();
 
+      beginTest("a missing, broken or non-object config reads as an empty object");
+      // A temporary file, never the real config.
+      File config = File::createTempFile("config");
+      config.deleteFile();
+      expectEmptyObject(config, "no file");
+      for (const char* contents : { "", "not json", "{\"audial_user_id\":", "null", "[]", "[1, 2]", "\"text\"", "5" }) {
+        config.replaceWithText(contents);
+        expectEmptyObject(config, contents);
+      }
+      config.replaceWithText("{\"audial_user_id\":\"u\"}");
+      json stored = LoadSave::readJsonObject(config);
+      expect(stored.is_object() && stored.count("audial_user_id") == 1);
+      config.deleteFile();
+
       beginTest("roundtrip");
       LoadSave::saveAudialCredentials("user-1", "key-1");
       AudialCredentials loaded = LoadSave::loadAudialCredentials();
@@ -45,6 +59,20 @@ class LoadSaveCredentialsTest : public UnitTest {
       expectEquals(restored.base_url, String(AudialClient::kAudialApiBaseUrl));
       expectEquals(restored.user_id, previous.user_id);
       expectEquals(restored.api_key, previous.api_key);
+    }
+
+  private:
+    void expectEmptyObject(const File& file, const String& description) {
+      json data = LoadSave::readJsonObject(file);
+      expect(data.is_object() && data.empty(), description);
+      // What saveAudialCredentials() does with it: both throw on an array, and erase on null.
+      try {
+        data.erase("audial_base_url");
+        data["audial_user_id"] = "user-1";
+      }
+      catch (const json::exception& e) {
+        expect(false, description + ": " + e.what());
+      }
     }
 };
 

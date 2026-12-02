@@ -93,6 +93,9 @@ class LoadSave {
     static File getConfigFile();
     static void writeCrashLog(String crash_log);
     static void writeErrorLog(String error_log);
+    // The json object in file, or an empty object when the file is missing, unreadable or holds
+    // anything else. Callers set and erase keys on the result, which throws on a non-object.
+    static json readJsonObject(const File& file);
     static json getConfigJson();
     static File getFavoritesFile();
     static File getDefaultSkin();

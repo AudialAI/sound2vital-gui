@@ -1204,36 +1204,27 @@ File LoadSave::getDefaultSkin() {
 #endif
 }
 
-json LoadSave::getConfigJson() {
-  File config_file = getConfigFile();
-  if (!config_file.exists())
-    return json();
+json LoadSave::readJsonObject(const File& file) {
+  if (!file.exists())
+    return json::object();
 
   try {
-    json parsed = json::parse(config_file.loadFileAsString().toStdString(), nullptr, false);
-    if (parsed.is_discarded())
-      return json();
+    json parsed = json::parse(file.loadFileAsString().toStdString(), nullptr, false);
+    if (!parsed.is_object())
+      return json::object();
     return parsed;
   }
   catch (const json::exception& e) {
-    return json();
+    return json::object();
   }
 }
 
-json LoadSave::getFavoritesJson() {
-  File favorites_file = getFavoritesFile();
-  if (!favorites_file.exists())
-    return json();
+json LoadSave::getConfigJson() {
+  return readJsonObject(getConfigFile());
+}
 
-  try {
-    json parsed = json::parse(favorites_file.loadFileAsString().toStdString(), nullptr, false);
-    if (parsed.is_discarded())
-      return json();
-    return parsed;
-  }
-  catch (const json::exception& e) {
-    return json();
-  }
+json LoadSave::getFavoritesJson() {
+  return readJsonObject(getFavoritesFile());
 }
 
 void LoadSave::addFavorite(const File& new_favorite) {
