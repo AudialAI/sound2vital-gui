@@ -25,7 +25,7 @@
 #define AUDIAL_SYNTH_VERSION AUDIAL_STRINGIFY(JUCE_APP_VERSION)
 #else
 // No exporter: keep this in step with the .jucer version.
-#define AUDIAL_SYNTH_VERSION "1.0.1"
+#define AUDIAL_SYNTH_VERSION "1.0.2"
 #endif
 
 struct AudialCredentials {
